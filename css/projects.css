@@ -1,0 +1,47 @@
+/* projects.css: styles only used on the Projects page. Shared styles are in base.css. */
+
+/* ==========================================================================
+   SETTINGS: how many project cards sit side by side.
+   To change a layout, edit the number. The widths are in rem (1rem = 16px).
+   ========================================================================== */
+#project-grid { --grid-columns: 1; }                                   /* phones */
+@media (min-width: 48rem)  { #project-grid { --grid-columns: 2; } }    /* tablets, 768px and up */
+@media (min-width: 64rem)  { #project-grid { --grid-columns: 3; } }    /* laptops, 1024px and up */
+@media (min-width: 100rem) { #project-grid { --grid-columns: 4; } }    /* wide screens, 1600px and up */
+
+/* --- Popup content -------------------------------------------------------- */
+.project-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0 0 1.25rem;
+  padding: 0;
+  list-style: none;
+}
+
+.project-tag {
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+/* Added on top of .social-link in base.css, which lines up the icon and text. */
+.project-github {
+  min-height: 2.75rem; /* comfortable to tap */
+  margin-top: 0.5rem;
+  padding: 0.5rem 1.25rem;
+  border-radius: 0.5rem;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* base.css turns hovered links accent-colored, which would hide this text. */
+.project-github:hover {
+  color: var(--on-accent);
+  text-decoration: underline;
+}

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450">
+<rect width="800" height="450" fill="#BBBDBC" />
+<!-- Simple "picture" icon: frame, sun and hills -->
+<g transform="translate(330 125)" fill="none" stroke="#1C2326" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+<rect width="140" height="110" rx="12" />
+<circle cx="42" cy="34" r="11" />
+<path d="M14 92l36-34 24 22 24-30 28 42" />
+</g>
+<text x="400" y="310" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="56" font-weight="600" fill="#1C2326">Add image here</text>
+</svg>

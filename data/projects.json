@@ -1,0 +1,48 @@
+[
+  {
+    "id": "word-par",
+    "title": "Word Par",
+    "image": "images/projects/word-par/cover.svg",
+    "summary": "A team-built web game that blends golf and word puzzles: guess a hidden word in as few tries as possible while AI scores how close each guess is.",
+    "description": "A five-person team project for CSCI 3308 Software Development Methods and Tools at CU Boulder. Players pick one of six categories (music, sports, food, animals, nature or technology) and try to guess a hidden word chosen with the OpenAI API. Each round starts with points based on the word's length, and every guess costs points depending on how close in meaning it is to the answer, measured with OpenAI's text-embedding-3-large model. Players see the word's length, a history of their guesses with a closeness percentage, and a leaderboard of the top 10 players.\n\nI owned the UI/UX and website design: I built the game's user-facing pages in HTML, CSS, JavaScript and Handlebars templates and shaped how players see their scores and word-length hints. The app runs on Node.js and Express with a PostgreSQL database, was tested with Mocha and Chai, and was deployed on Render. We worked in Agile sprints on a GitHub Projects Kanban board with weekly TA check-ins, and solved merge conflicts and API integration challenges together along the way.",
+    "tags": [
+      "JavaScript",
+      "HTML & CSS",
+      "Handlebars",
+      "Node.js",
+      "Express",
+      "PostgreSQL",
+      "OpenAI API",
+      "UI/UX Design",
+      "Agile"
+    ],
+    "images": [],
+    "github": "https://github.com/emmamc-png/group-project-WordPar"
+  },
+  {
+    "id": "binary-bomb-lab",
+    "title": "Binary Bomb Lab",
+    "image": "images/projects/binary-bomb-lab/cover.svg",
+    "summary": "Reverse-engineered a compiled program with no source code, using a debugger to defuse all six phases of a \"binary bomb.\"",
+    "description": "An individual lab for CSCI 2400 Computer Systems at CU Boulder, based on the classic CS:APP Bomb Lab. I was given only a compiled x86-64 Linux executable: a \"bomb\" with six phases, each of which explodes unless it receives exactly the right input. With no source code to read, I used GDB to set breakpoints, step through the disassembled machine code, and inspect registers and memory to work out what each phase was checking for, then defused all six. The lab built a practical understanding of how C code is translated into assembly, how data is laid out in memory, and how to debug methodically when the only thing you can see is the machine's own instructions. (Code and solutions are not shared, in line with the course's academic integrity policy.)",
+    "tags": [
+      "x86-64 Assembly",
+      "C",
+      "GDB",
+      "Linux",
+      "Reverse Engineering"
+    ],
+    "images": [],
+    "github": ""
+  },
+  {
+    "id": "csci-2270-final-project",
+    "title": "CSCI 2270 Final Project",
+    "image": "images/projects/csci-2270-final-project/cover.svg",
+    "summary": "Placeholder: final project for CSCI 2270 Data Structures. Details coming soon.",
+    "description": "Placeholder description until the project details are added.",
+    "tags": [],
+    "images": [],
+    "github": ""
+  }
+]

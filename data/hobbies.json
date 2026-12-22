@@ -1,0 +1,46 @@
+[
+  {
+    "id": "guitar",
+    "title": "Guitar",
+    "image": "images/hobbies/guitar/cover.svg",
+    "current": "Placeholder text: a short paragraph about what I am currently doing with guitar will go here.",
+    "images": [
+      "images/hobbies/guitar/extra-1.svg"
+    ]
+  },
+  {
+    "id": "reading",
+    "title": "Reading",
+    "image": "images/hobbies/reading/cover.svg",
+    "current": "Placeholder text: a short paragraph about what I am currently doing with reading will go here.",
+    "images": []
+  },
+  {
+    "id": "volleyball",
+    "title": "Volleyball",
+    "image": "images/hobbies/volleyball/cover.svg",
+    "current": "Placeholder text: a short paragraph about what I am currently doing with volleyball will go here.",
+    "images": []
+  },
+  {
+    "id": "climbing",
+    "title": "Climbing",
+    "image": "images/hobbies/climbing/cover.svg",
+    "current": "Placeholder text: a short paragraph about what I am currently doing with climbing will go here.",
+    "images": []
+  },
+  {
+    "id": "skiing",
+    "title": "Skiing",
+    "image": "images/hobbies/skiing/cover.svg",
+    "current": "Placeholder text: a short paragraph about what I am currently doing with skiing will go here.",
+    "images": []
+  },
+  {
+    "id": "hiking",
+    "title": "Hiking",
+    "image": "images/hobbies/hiking/cover.svg",
+    "current": "Placeholder text: a short paragraph about what I am currently doing with hiking will go here.",
+    "images": []
+  }
+]
