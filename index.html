@@ -23,8 +23,40 @@
   <header id="site-header"></header>
 
   <main id="main" tabindex="-1">
+    <!-- The big colored box. js/home.js fades it as the visitor scrolls past. -->
+    <div id="color-box" class="color-box">
+      <h1 class="container">Reeves's Website</h1>
+
+      <!-- The project cards come from data/projects.json, through js/home.js. -->
+      <div id="project-carousel" class="carousel" role="group" aria-label="Project carousel">
+        <!-- Shown by js/home.js only when the cards actually move. -->
+        <button id="carousel-toggle" class="carousel__toggle" type="button" hidden>
+          <span class="icon" aria-hidden="true"></span>
+        </button>
+
+        <!-- ARROWS COULD GO HERE: two buttons, ‹ before and › after the stage.
+             See the note with the same name in js/home.js. -->
+        <div id="carousel-stage" class="carousel__stage">
+          <noscript>
+            <p class="message">The project list needs JavaScript. Please turn it on and reload this page.</p>
+          </noscript>
+        </div>
+      </div>
+    </div>
+
     <div class="container page-content">
-      <h1>Reeves's Website</h1>
+      <!-- YOUR BIO: edit the text between <p> and </p>. To use a real photo,
+           change the src and alt of the image (see README.md first). -->
+      <section class="bio" aria-labelledby="bio-title">
+        <img class="bio__photo" src="images/profile/placeholder.svg" alt="Placeholder for a photo of Reeves" width="600" height="800">
+        <div class="bio__text">
+          <h2 id="bio-title">About Me</h2>
+          <p>Hi, I'm Reeves Cook, a Computer Science student at the University of Colorado Boulder with an emphasis in AI and Quantum Computing and minors in Business and Quantum Engineering, graduating in May 2028. I'm drawn to client-facing work where technical problem-solving meets people, such as consulting, technical sales and business development, where I can understand what someone needs and help build the solution. On campus, I'm a consultant with the Artemis Consulting Club, which partners students with companies on real-world projects, and a member of the application-based Quantum Scholars co-curricular program. During the semester I also work as a Front Office Assistant for the Department of Computer Science, serving as a first point of contact for students, faculty and visitors. Outside of class, you'll find me training with the Boxing Club or enjoying some of my <a href="hobbies.html">hobbies</a> like reading and skiing. Take a look at my <a href="projects.html">projects</a> to see what I've built, or view my <a href="resume.html">resume</a> for the full picture.</p>
+        </div>
+      </section>
+
+      <!-- Filled in by js/home.js. The addresses are in SETTINGS in js/main.js. -->
+      <div id="links-line" class="links-line"></div>
     </div>
   </main>
 

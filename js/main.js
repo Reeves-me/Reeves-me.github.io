@@ -303,9 +303,12 @@ window.Site = (function () {
   }
 
   /* Builds one card (tilt included). `item` needs id, title and image;
-     summary is optional. onOpen(item, button) runs when the card is clicked or
-     opened with Enter/Space; pass `button` to openPopup as its `trigger`. */
-  function createCard(item, onOpen) {
+     summary is optional. `action` says what the card does, and is either
+       a function: action(item, button) runs when the card is clicked or opened
+                   with Enter/Space; pass `button` to openPopup as its `trigger`
+       an address: the card is an ordinary link to that page */
+  function createCard(item, action) {
+    const isLink = typeof action === "string";
     const card = createElement("article", "card");
     // A data attribute, not an id: with a real id the browser would jump to
     // the card whenever the address ends in #<id>.
@@ -319,10 +322,14 @@ window.Site = (function () {
 
     const text = createElement("div", "card__text");
     const title = createElement("h2", "card__title");
-    // A real button gives us Enter, Space and screen reader support for free.
-    const button = createElement("button", "card__button", item.title);
-    button.type = "button";
-    button.setAttribute("aria-haspopup", "dialog");
+    // A real button or link gives us keyboard and screen reader support for free.
+    const button = createElement(isLink ? "a" : "button", "card__button", item.title);
+    if (isLink) {
+      button.href = action;
+    } else {
+      button.type = "button";
+      button.setAttribute("aria-haspopup", "dialog");
+    }
     title.append(button);
     text.append(title);
     if (item.summary) text.append(createElement("p", "card__summary", item.summary));
@@ -331,8 +338,13 @@ window.Site = (function () {
     card.append(inner);
 
     // Listening on the card also catches the button's clicks, which bubble up.
-    card.addEventListener("click", function () {
-      onOpen(item, button);
+    card.addEventListener("click", function (event) {
+      if (!isLink) {
+        action(item, button);
+      } else if (!button.contains(event.target)) {
+        // A tilted card can leave a thin edge the link doesn't cover.
+        button.click();
+      }
     });
     addTilt(card);
     return card;
@@ -664,6 +676,7 @@ window.Site = (function () {
   });
 
   return {
+    reducedMotion: reducedMotion,
     socialLinks: socialLinks,
     createSocialLink: createSocialLink,
     createElement: createElement,

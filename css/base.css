@@ -377,6 +377,7 @@ button {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--surface);
+  color: var(--text); /* stays readable inside a box with light text */
   box-shadow: var(--shadow-card);
   transition: transform 0.15s ease-out, box-shadow 0.15s ease-out;
 }
@@ -411,6 +412,13 @@ button {
   background: none;
   font-weight: inherit;
   text-align: left;
+}
+
+/* On cards that are links (Home page), the title looks the same as on buttons. */
+a.card__button,
+a.card__button:hover {
+  color: inherit;
+  text-decoration: none;
 }
 
 /* Stretches the title button over the whole card, so the focus ring goes
