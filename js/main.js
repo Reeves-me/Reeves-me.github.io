@@ -69,7 +69,7 @@ window.Site = (function () {
     } catch (error) {
       console.error(
         "Could not load " + path + ". Check the file for typos, and make sure " +
-        "the site is running on a local server (see README.md).", error
+        "the site is running on a local server (python -m http.server 8000).", error
       );
       throw error;
     }
