@@ -1,5 +1,6 @@
-/* home.js: the project carousel, the fading color box and the links line on the
-   Home page. Uses helpers from main.js. The projects come from data/projects.json. */
+/* home.js: the project carousel, the fading color box, the links line and the
+   class list on the Home page. Uses helpers from main.js. The projects come from
+   data/projects.json and the classes from data/classes.json. */
 
 (function () {
   "use strict";
@@ -20,7 +21,6 @@
   const colorBox = document.getElementById("color-box");
   const carousel = document.getElementById("project-carousel");
   const stage = document.getElementById("carousel-stage");
-  const toggle = document.getElementById("carousel-toggle");
 
   let projects = [];
   let centerIndex = 0;       // which project is in the center
@@ -29,10 +29,7 @@
   let isMoving = false;      // true during a slide
   let canRotate = false;     // false for the plain row, which never moves
 
-  // Reasons to stand still. The first one is only changed by the button.
-  let isPausedByVisitor = false;
-  let isHovered = false;
-  let playWasPressed = false; // see isHeldByKeyboard
+  let isHovered = false;     // true while the mouse is over the cards
 
   /* ----------------------------------------------------------------------
      Cards
@@ -85,7 +82,6 @@
 
     carousel.classList.remove("is-sliding");
     carousel.classList.toggle("carousel--row", !canRotate);
-    toggle.hidden = !canRotate;
 
     if (!canRotate) {
       stage.replaceChildren(...projects.map(createProjectCard));
@@ -136,14 +132,11 @@
     // card is still there when they come back. This also covers a card selected
     // with the mouse, until the visitor returns.
     if (document.hasFocus() && !selected.matches(":focus-visible")) return false;
-    if (stage.contains(selected)) return true;
-    // The button holds the cards too, so they can be reached with the next Tab,
-    // unless it was just used to press Play.
-    return selected === toggle && !playWasPressed;
+    return stage.contains(selected);
   }
 
   function shouldStandStill() {
-    return isPausedByVisitor || isHovered || document.hidden || isHeldByKeyboard();
+    return isHovered || document.hidden || isHeldByKeyboard();
   }
 
   // Starts a full hold from now. Called after each slide and whenever a reason
@@ -206,29 +199,7 @@
      Pausing
      ---------------------------------------------------------------------- */
 
-  function updateToggle() {
-    toggle.classList.toggle("is-paused", isPausedByVisitor); // swaps the icon
-    toggle.setAttribute(
-      "aria-label",
-      isPausedByVisitor ? "Play project carousel" : "Pause project carousel"
-    );
-  }
-
   function setUpPausing() {
-    toggle.addEventListener("click", function () {
-      isPausedByVisitor = !isPausedByVisitor;
-      // Safari doesn't focus a button on mouse click, so only count Play as
-      // "pressed with the keyboard" when the button really has focus.
-      playWasPressed = !isPausedByVisitor && document.activeElement === toggle;
-      updateToggle();
-      startHold();
-    });
-    toggle.addEventListener("blur", function () {
-      // "blur" also happens when the visitor switches to another window. The
-      // button is still selected then, so Play should keep playing.
-      if (document.activeElement !== toggle) playWasPressed = false;
-    });
-
     // Only a mouse can hover. After a tap, touch screens would count as
     // hovering until the visitor taps somewhere else.
     stage.addEventListener("pointerenter", function (event) {
@@ -310,12 +281,98 @@
 
     // css/home.css does the animation; this keeps its timing in one place.
     carousel.style.setProperty("--slide-time", SLIDE_MS + "ms");
-    updateToggle();
     setUpPausing();
     showCards();
+  }
+
+  /* ----------------------------------------------------------------------
+     Classes
+     ---------------------------------------------------------------------- */
+
+  // Leaves out entries that lack their name, so one mistake in the file doesn't
+  // blank the whole list. The console says which one to fix.
+  function keepNamed(entries, field, where) {
+    return entries.filter(function (entry, index) {
+      if (entry && Site.isFilledText(entry[field])) return true;
+      console.warn("data/classes.json: skipped " + where + " " + (index + 1) +
+        ' because it needs a "' + field + '" in quotes.');
+      return false;
+    });
+  }
+
+  // One class. Only the title is required.
+  function createClassItem(course) {
+    const item = Site.createElement("li", "class-item");
+    const heading = Site.createElement("h4");
+    // The code is part of the heading, so screen readers announce them together.
+    if (Site.isFilledText(course.code)) {
+      heading.append(Site.createElement("span", "class-item__code", course.code), " ");
+    }
+    heading.append(Site.createElement("span", "class-item__title", course.title));
+    // Last here so it is read after the name; css/home.css shows it up beside
+    // the code.
+    if (Site.isFilledText(course.note)) {
+      heading.append(" ", Site.createElement("span", "class-item__note", course.note));
+    }
+    item.append(heading);
+    if (Site.isFilledText(course.description)) {
+      item.append(Site.createElement("p", "", course.description));
+    }
+    return item;
+  }
+
+  // One subject: its heading and its classes.
+  function createSubject(subject) {
+    const group = Site.createElement("div", "classes__subject");
+    const heading = Site.createElement("h3", "", subject.subject);
+    if (Site.isFilledText(subject.type)) {
+      heading.append(" ", Site.createElement("span", "classes__type", subject.type));
+    }
+    group.append(heading);
+
+    // A missing list is fine, but anything else is a typo worth pointing out.
+    if (subject.classes !== undefined && !Array.isArray(subject.classes)) {
+      console.warn('data/classes.json: the "classes" of ' + subject.subject +
+        " must be a list, inside square brackets [ ].");
+    }
+    const entries = Array.isArray(subject.classes) ? subject.classes : [];
+    const courses = keepNamed(entries, "title", subject.subject + " class");
+    if (!courses.length) {
+      group.append(Site.createElement("p", "message", "No classes listed yet."));
+      return group;
+    }
+    const list = Site.createElement("ul", "classes__list");
+    list.append(...courses.map(createClassItem));
+    group.append(list);
+    return group;
+  }
+
+  async function showClasses() {
+    const container = document.getElementById("classes-list");
+    let subjects;
+    try {
+      subjects = await Site.loadJSON("data/classes.json");
+    } catch (error) {
+      // loadJSON has already explained the problem in the console.
+      Site.showMessage(container, "The classes couldn't be loaded. Please try reloading the page.");
+      return;
+    }
+    if (!Array.isArray(subjects)) {
+      console.error("data/classes.json must be a list, inside square brackets [ ]");
+      Site.showMessage(container, "The classes couldn't be loaded. Please try reloading the page.");
+      return;
+    }
+
+    subjects = keepNamed(subjects, "subject", "subject");
+    if (!subjects.length) {
+      Site.showMessage(container, "No classes to show yet.");
+      return;
+    }
+    container.replaceChildren(...subjects.map(createSubject));
   }
 
   showLinksLine();
   setUpColorBoxFade();
   showCarousel();
+  showClasses(); // loads on its own, so a problem in one doesn't stop the other
 })();

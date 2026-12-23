@@ -1,1 +1,110 @@
 /* resume.css: styles only used on the Resume page. */
+
+/* About the width of a printed page, so the text is a comfortable size.
+   (.container already adds the side padding, hence the extra room for it.) */
+.resume {
+  max-width: calc(54rem + 2 * var(--page-padding));
+}
+
+/* --- Heading and buttons ------------------------------------------------- */
+.resume__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+/* Smaller than other page titles: the resume is the main thing here. */
+.resume__header h1 {
+  margin: 0;
+  font-size: 2rem;
+}
+
+.resume__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  width: 100%;
+}
+
+.resume__button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 12rem; /* large buttons that stack on narrow phones */
+  min-height: 3.25rem; /* comfortable to tap */
+  padding: 0.5rem 1.25rem;
+  border: 2px solid var(--accent);
+  border-radius: 0.5rem;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 1.125rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.resume__button:hover {
+  color: var(--on-accent);
+  text-decoration: underline;
+}
+
+/* --- Phones and tablets (the starting point): picture of the page --------- */
+.resume__embed {
+  display: none;
+}
+
+.resume__preview {
+  display: block;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-card);
+}
+
+.resume__preview img {
+  width: 100%;
+}
+
+/* --- Computers: the embedded PDF -----------------------------------------
+   Needs both a wide window and a mouse or trackpad, because phones and touch
+   tablets often show embedded PDFs badly (or only their first corner). */
+@media (min-width: 48rem) and (hover: hover) and (pointer: fine) {
+  .resume__actions {
+    width: auto;
+  }
+
+  .resume__button {
+    flex: none;
+    min-height: 2.75rem;
+    font-size: 1rem;
+  }
+
+  /* Outlined, so Download stays the main button. */
+  .resume__button--open,
+  .resume__button--open:hover {
+    background: none;
+    color: var(--accent);
+  }
+
+  .resume__preview {
+    display: none;
+  }
+
+  .resume__embed {
+    display: block;
+  }
+
+  .resume__pdf {
+    display: block;
+    width: 100%;
+    /* A US Letter page is 8.5 x 11; the extra height is for the viewer's
+       toolbar, so the whole page fits without a second scrollbar. */
+    aspect-ratio: 8.5 / 11.6;
+    border: 1px solid var(--border);
+  }
+
+  .resume__fallback {
+    padding: 2rem;
+    text-align: center;
+  }
+}

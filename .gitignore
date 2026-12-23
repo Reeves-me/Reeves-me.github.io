@@ -24,14 +24,6 @@ TASKS.md
 __pycache__/
 node_modules/
 
-# LaTeX build leftovers (the PDF itself is built by GitHub Actions)
-resume/*.aux
-resume/*.log
-resume/*.out
-resume/*.fls
-resume/*.fdb_latexmk
-resume/*.synctex.gz
-
 # --- Operating system junk ---
 Thumbs.db
 desktop.ini

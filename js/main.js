@@ -302,8 +302,8 @@ window.Site = (function () {
     });
   }
 
-  /* Builds one card (tilt included). `item` needs id, title and image;
-     summary is optional. `action` says what the card does, and is either
+  /* Builds one card (tilt included). `item` needs id and title;
+     image and summary are optional. `action` says what the card does, and is either
        a function: action(item, button) runs when the card is clicked or opened
                    with Enter/Space; pass `button` to openPopup as its `trigger`
        an address: the card is an ordinary link to that page */
@@ -315,10 +315,6 @@ window.Site = (function () {
     card.dataset.cardId = item.id;
 
     const inner = createElement("div", "card__inner");
-
-    const image = createElement("img", "card__image");
-    image.src = item.image;
-    image.alt = ""; // decorative: the title right below says the same thing
 
     const text = createElement("div", "card__text");
     const title = createElement("h2", "card__title");
@@ -334,7 +330,15 @@ window.Site = (function () {
     text.append(title);
     if (item.summary) text.append(createElement("p", "card__summary", item.summary));
 
-    inner.append(image, text);
+    // Without a picture the card is just its text. An <img> with no real address
+    // would request a file called "undefined" and show as broken.
+    if (isFilledText(item.image)) {
+      const image = createElement("img", "card__image");
+      image.src = item.image;
+      image.alt = ""; // decorative: the title right below says the same thing
+      inner.append(image);
+    }
+    inner.append(text);
     card.append(inner);
 
     // Listening on the card also catches the button's clicks, which bubble up.
@@ -430,7 +434,7 @@ window.Site = (function () {
     scrollArea.setAttribute("aria-label", "Details");
 
     let image = null;
-    if (options.image) {
+    if (isFilledText(options.image)) {
       image = createElement("img", "popup__image");
       image.src = options.image;
       image.alt = options.imageAlt || options.title;
@@ -682,6 +686,7 @@ window.Site = (function () {
     createElement: createElement,
     loadJSON: loadJSON,
     loadEntries: loadEntries,
+    isFilledText: isFilledText,
     toTextList: toTextList,
     showMessage: showMessage,
     fadeOnScroll: fadeOnScroll,

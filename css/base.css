@@ -43,6 +43,9 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  /* Every page gets a scrollbar, even a short one, so the nav links don't jump
+     sideways from page to page. */
+  overflow-y: scroll;
 }
 
 body {
@@ -159,6 +162,13 @@ button {
   min-height: 4rem; /* reserves space so nothing jumps when JS adds the nav */
   border-bottom: 1px solid var(--border);
   background: var(--surface);
+}
+
+/* The nav and footer use the whole width of the window. They keep the page
+   padding from .container but not its maximum width. */
+.nav-bar,
+.footer-bar {
+  max-width: none;
 }
 
 .nav-bar {

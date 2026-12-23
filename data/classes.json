@@ -1,0 +1,99 @@
+[
+  {
+    "subject": "Computer Science",
+    "type": "Major",
+    "classes": [
+      {
+        "code": "CSCI 2270",
+        "title": "Computer Science 2: Data Structures",
+        "description": "Stacks, queues, trees, graphs, heaps and hash tables: how each one is built, and how to choose the right one for a problem."
+      },
+      {
+        "code": "CSCI 2400",
+        "title": "Computer Systems",
+        "description": "How programs are represented and run on a modern computer, from machine-level code to how the memory hierarchy affects performance."
+      },
+      {
+        "code": "CSCI 3022",
+        "title": "Introduction to Data Science with Probability and Statistics",
+        "description": "Drawing insights from data through cleaning, probability, simulation, statistical inference and basic modeling."
+      },
+      {
+        "code": "CSCI 3104",
+        "title": "Algorithms",
+        "description": "Designing and analyzing algorithms, including divide and conquer, greedy methods, dynamic programming, graph algorithms, and P and NP problems."
+      },
+      {
+        "code": "CSCI 3155",
+        "title": "Principles of Programming Languages",
+        "description": "How programming languages are designed and executed: scoping, recursion, higher-order functions, type systems and formal semantics."
+      },
+      {
+        "code": "CSCI 3308",
+        "title": "Software Development Methods and Tools",
+        "description": "Industry practices for building software, with small teams creating a full-stack application over the semester using agile methods, version control, testing and cloud deployment."
+      },
+      {
+        "code": "CSCI 4022",
+        "title": "Advanced Data Science",
+        "description": "Techniques for large data sets, including graph data, recommender systems and dimensionality reduction.",
+        "note": "Spring 2027"
+      },
+      {
+        "code": "CSCI 4448",
+        "title": "Object-Oriented Analysis and Design",
+        "description": "Applying object-oriented techniques to design projects, from domain modeling and use cases to software architecture.",
+        "note": "Spring 2027"
+      },
+      {
+        "code": "CSCI 4622",
+        "title": "Machine Learning",
+        "description": "Building models that learn from data, including decision trees, support vector machines, ensemble methods and neural networks.",
+        "note": "Spring 2027"
+      }
+    ]
+  },
+  {
+    "subject": "Business",
+    "type": "Minor",
+    "classes": [
+      {
+        "code": "BUSM 2010",
+        "title": "Principles of Marketing",
+        "description": "How organizations identify, reach and satisfy people, covering marketing strategy and the 4 P's: product, price, place and promotion."
+      },
+      {
+        "code": "BUSM 2011",
+        "title": "Principles of Management",
+        "description": "The knowledge and skills needed to lead and manage effectively in the workplace."
+      },
+      {
+        "code": "BUSM 2020",
+        "title": "Principles of Accounting",
+        "description": "How financial reports are prepared and interpreted, starting from the fundamentals of bookkeeping."
+      },
+      {
+        "code": "BUSM 2021",
+        "title": "Principles of Finance",
+        "description": "The role of finance in a business: financial statement analysis, the time value of money, stocks and bonds, capital budgeting, and risk and return."
+      },
+      {
+        "code": "Study abroad",
+        "title": "Strategic Management: Doing Business in Europe & Africa",
+        "description": "A global seminar on business strategy, taught on location in Europe and Africa.",
+        "note": "May–June 2026"
+      }
+    ]
+  },
+  {
+    "subject": "Quantum Engineering",
+    "type": "Minor",
+    "classes": [
+      {
+        "code": "CSCI 3090",
+        "title": "Introduction to Quantum Computing",
+        "description": "The basics of quantum computation: quantum information and circuits, Shor's and Grover's algorithms, physical implementations and error correction."
+      }
+    ]
+  }
+]

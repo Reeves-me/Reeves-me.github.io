@@ -22,8 +22,39 @@
   <header id="site-header"></header>
 
   <main id="main" tabindex="-1">
-    <div class="container page-content">
-      <h1>Resume</h1>
+    <div class="container page-content resume">
+      <div class="resume__header">
+        <h1>Resume</h1>
+        <!-- Plain links to the file come first: they work on every device and
+             are the easiest way in for screen reader users. -->
+        <div class="resume__actions">
+          <a class="resume__button resume__button--open" href="resume/resume.pdf" type="application/pdf">Open PDF</a>
+          <a class="resume__button" href="resume/resume.pdf" type="application/pdf" download="Reeves_Cook_Resume.pdf">Download PDF</a>
+        </div>
+      </div>
+
+      <!-- css/resume.css shows only one of the next two blocks. -->
+
+      <!-- Computers: the PDF itself. What is inside <object> appears only if the
+           browser can't display PDFs. The part after # asks the viewer to fit
+           the page to the width and keep its side panel closed. -->
+      <div class="resume__embed">
+        <object class="resume__pdf" type="application/pdf"
+                data="resume/resume.pdf#view=FitH&amp;navpanes=0&amp;pagemode=none"
+                title="Reeves Cook's resume (PDF)">
+          <p class="resume__fallback">
+            This browser can't show the PDF here.
+            <a href="resume/resume.pdf">Open the resume PDF</a>.
+          </p>
+        </object>
+      </div>
+
+      <!-- Phones and tablets: a picture of page 1. loading="lazy" stops
+           computers, where it is hidden, from downloading it. -->
+      <a class="resume__preview" href="resume/resume.pdf" type="application/pdf">
+        <img src="resume/resume-preview.png" width="1224" height="1584" loading="lazy"
+             alt="First page of Reeves Cook's resume. Opens the PDF.">
+      </a>
     </div>
   </main>
 

@@ -1,1 +1,9 @@
 /* hobbies.css: styles only used on the Hobbies page. Shared styles are in base.css. */
+
+/* ==========================================================================
+   SETTINGS: how many hobby cards sit side by side.
+   To change a layout, edit the number. The widths are in rem (1rem = 16px).
+   ========================================================================== */
+#hobby-grid { --grid-columns: 1; }                                  /* phones */
+@media (min-width: 48rem) { #hobby-grid { --grid-columns: 2; } }    /* tablets, 768px and up */
+@media (min-width: 64rem) { #hobby-grid { --grid-columns: 3; } }    /* desktops, 1024px and up */

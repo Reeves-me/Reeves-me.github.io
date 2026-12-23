@@ -11,7 +11,7 @@ A personal website with four pages: Home, Projects, Hobbies and Resume. It is pl
 3. Open http://localhost:8000 in your browser.
 4. Press `Ctrl+C` in the terminal to stop.
 
-Double-clicking `index.html` will not work properly: the browser blocks the pages from reading the project and hobby files unless they come from a server.
+Double-clicking `index.html` will not work properly: the browser blocks the pages from reading the project, hobby and class files unless they come from a server.
 
 If a change doesn't show up, do a hard refresh (`Ctrl+F5`).
 
@@ -71,7 +71,31 @@ To add one, create `images/hobbies/<id>/`, put a cover image in it, and add an e
 }
 ```
 
+Each hobby needs an `id` that no other hobby uses, and a `title`. An entry missing either one, or repeating an `id`, is left out, and the browser console (press `F12`) says which one.
+
 `images` is for optional extra photos. The page is laid out for six hobbies (3 across and 2 down on a computer), so a seventh will start a new row.
+
+## Add a class
+
+The list of classes is in `data/classes.json`. It is a list of subjects, and each subject has its own list of classes. To add a class, find its subject and add an entry inside that subject's `classes` brackets, with a comma between it and the class before it.
+
+```json
+{
+  "subject": "Computer Science",
+  "type": "Major",
+  "classes": [
+    {
+      "code": "CSCI 1000",
+      "title": "Example Class",
+      "description": "A sentence or two about what the class covered."
+    }
+  ]
+}
+```
+
+The example above shows one whole subject. A new class is only the inner `{ "code", "title", "description" }` part. To add a subject, add a whole block like this one to the outer list, with `type` set to `"Major"` or `"Minor"`.
+
+The `subject` of each block and the `title` of each class are required. `type`, `code`, `description` and `note` (a short label such as `"Spring 2027"`, shown beside the code) are optional. A subject or class missing its required field is left out, and the browser console (press `F12`) says which one.
 
 ## Common mistakes in the .json files
 
@@ -86,10 +110,12 @@ One small typo stops the whole list from loading. If cards disappear, check for 
 - **Capital letters in file names.** `Cover.JPG` and `cover.jpg` are different files once the site is online.
 - **Comments.** JSON does not allow them.
 
-To check a file, run this. It prints the file if it is valid, or the line of the mistake if not.
+To check a file, run the line for it. It prints the file if it is valid, or the line of the mistake if not.
 
 ```
 python -m json.tool data/projects.json
+python -m json.tool data/hobbies.json
+python -m json.tool data/classes.json
 ```
 
 ## Change your LinkedIn, GitHub and email links
@@ -140,19 +166,23 @@ The blue banners at the top of the Projects and Hobbies pages have no picture. T
 
 ## Update your resume
 
-*This works once the site is on GitHub with GitHub Pages turned on.*
+The Resume page uses two files: the PDF, and a picture of its first page that phones and tablets show.
 
-1. Edit `resume/resume.tex`. It is the only resume file you need to touch.
-2. Remove anything you don't want the public to see, such as a phone number or street address.
-3. Commit and push to the `main` branch.
+1. **Check the new PDF first.** Read it through and make sure it has no phone number, street address or anything else you don't want the public to see.
+2. Save it as `resume/resume.pdf`, replacing the old one. The name must be exactly the same.
+3. Make the new picture and save it as `resume/resume-preview.png`, replacing the old one. The simplest way:
+   - Open the new PDF and zoom so that the whole first page fits on your screen.
+   - On Windows, press `Windows+Shift+S`, drag a box around the page (just the page, not the window around it), then click the pop-up to open the screenshot and save it as a PNG. On a Mac, press `Command+Shift+4` and drag the box.
+4. Preview the site and check the Resume page. To see the picture, make your browser window narrow.
+5. Commit and push to the `main` branch.
 
-GitHub then builds `resume.pdf` and the preview picture and publishes them. You never build the PDF by hand. Because of this, your local preview may not show the latest resume.
+Don't skip step 3, or phones will keep showing your old resume. If your new picture is a different shape from the old one, also update the `width` and `height` numbers for it in `resume.html` to the picture's size in pixels.
+
+The picture only shows page 1. If your resume ever runs to two pages, phone visitors can see the rest with the **Open PDF** and **Download PDF** buttons.
 
 ## Publishing
 
-*This works once the site is on GitHub with GitHub Pages turned on.*
-
-Every push to the `main` branch publishes the site again (in the repository settings, under **Pages**, set the source to **GitHub Actions**). If a change does not appear after a few minutes, open the **Actions** tab on GitHub to see whether something failed.
+The site is live at https://reeves-me.github.io. GitHub Pages updates it about a minute after each push to the `main` branch. If a change doesn't show up, wait a few minutes and do a hard refresh (`Ctrl+F5`).
 
 No passwords or keys are needed in any file for this.
 
@@ -171,6 +201,6 @@ If you change colors, check that text is still easy to read (a "contrast checker
 | `index.html`, `projects.html`, `hobbies.html`, `resume.html` | The four pages |
 | `css/` | Styling |
 | `js/` | Behavior (menu, popups, carousel) |
-| `data/` | Your projects and hobbies |
+| `data/` | Your projects, hobbies and classes |
 | `images/` | Pictures and icons |
 | `resume/` | Your resume |
