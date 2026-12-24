@@ -16,12 +16,14 @@
       {
         "code": "CSCI 3022",
         "title": "Introduction to Data Science with Probability and Statistics",
-        "description": "Drawing insights from data through cleaning, probability, simulation, statistical inference and basic modeling."
+        "description": "Drawing insights from data through cleaning, probability, simulation, statistical inference and basic modeling.",
+        "featured": true
       },
       {
         "code": "CSCI 3104",
         "title": "Algorithms",
-        "description": "Designing and analyzing algorithms, including divide and conquer, greedy methods, dynamic programming, graph algorithms, and P and NP problems."
+        "description": "Designing and analyzing algorithms, including divide and conquer, greedy methods, dynamic programming, graph algorithms, and P and NP problems.",
+        "featured": true
       },
       {
         "code": "CSCI 3155",
@@ -29,9 +31,15 @@
         "description": "How programming languages are designed and executed: scoping, recursion, higher-order functions, type systems and formal semantics."
       },
       {
+        "code": "CSCI 3287",
+        "title": "Design and Analysis of Database Systems",
+        "description": "Planning, designing and building databases, with a focus on the relational model and SQL, plus an introduction to big data and NoSQL systems."
+      },
+      {
         "code": "CSCI 3308",
         "title": "Software Development Methods and Tools",
-        "description": "Industry practices for building software, with small teams creating a full-stack application over the semester using agile methods, version control, testing and cloud deployment."
+        "description": "Industry practices for building software, with small teams creating a full-stack application over the semester using agile methods, version control, testing and cloud deployment.",
+        "featured": true
       },
       {
         "code": "CSCI 4022",
@@ -60,12 +68,14 @@
       {
         "code": "BUSM 2010",
         "title": "Principles of Marketing",
-        "description": "How organizations identify, reach and satisfy people, covering marketing strategy and the 4 P's: product, price, place and promotion."
+        "description": "How organizations identify, reach and satisfy people, covering marketing strategy and the 4 P's: product, price, place and promotion.",
+        "featured": true
       },
       {
         "code": "BUSM 2011",
         "title": "Principles of Management",
-        "description": "The knowledge and skills needed to lead and manage effectively in the workplace."
+        "description": "The knowledge and skills needed to lead and manage effectively in the workplace.",
+        "featured": true
       },
       {
         "code": "BUSM 2020",
@@ -81,7 +91,8 @@
         "code": "Study abroad",
         "title": "Strategic Management: Doing Business in Europe & Africa",
         "description": "A global seminar on business strategy, taught on location in Europe and Africa.",
-        "note": "May–June 2026"
+        "note": "May–June 2026",
+        "featured": true
       }
     ]
   },

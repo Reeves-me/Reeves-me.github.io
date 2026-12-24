@@ -28,6 +28,18 @@
   font-weight: 600;
 }
 
+.project-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.75rem;
+}
+
+/* Small headings such as "My role". */
+.project-section {
+  margin: 1.25rem 0 0.25rem;
+  font-size: 1.0625rem;
+}
+
 /* Added on top of .social-link in base.css, which lines up the icon and text. */
 .project-github {
   min-height: 2.75rem; /* comfortable to tap */

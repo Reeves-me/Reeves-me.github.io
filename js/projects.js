@@ -5,6 +5,7 @@
   "use strict";
 
   const grid = document.getElementById("project-grid");
+  let projects = []; // filled in by showProjects
 
   // Only real web addresses become links. This blocks things like
   // "javascript:" addresses, which would run code when clicked.
@@ -30,15 +31,36 @@
     return link;
   }
 
+  // Optional short parts with their own small heading, such as "My role".
+  function addSections(sections, body) {
+    if (!Array.isArray(sections)) return;
+    sections.forEach(function (section) {
+      if (!section || !Site.isFilledText(section.heading) || !Site.isFilledText(section.text)) return;
+      body.append(Site.createElement("h3", "project-section", section.heading));
+      Site.addParagraphs(body, section.text);
+    });
+  }
+
   // Everything below the title. openPopup adds the image and title itself.
   function buildDetails(project, body) {
     const tags = Site.toTextList(project.tags);
     if (tags.length) body.append(createTags(tags));
 
     Site.addParagraphs(body, project.description);
+    addSections(project.sections, body);
     Site.addGallery(body, project.images, project.title);
 
-    if (isWebAddress(project.github)) body.append(createGithubLink(project.github));
+    const links = Site.createElement("div", "project-links");
+    if (isWebAddress(project.demo)) {
+      const demo = Site.createElement("a", "social-link project-github", "Try it live");
+      demo.href = project.demo.trim();
+      demo.target = "_blank";
+      demo.rel = "noopener noreferrer";
+      demo.setAttribute("aria-label", "Try it live (opens in a new tab)");
+      links.append(demo);
+    }
+    if (isWebAddress(project.github)) links.append(createGithubLink(project.github));
+    if (links.children.length) body.append(links);
   }
 
   function popupOptions(project, trigger) {
@@ -46,7 +68,9 @@
       id: project.id,
       title: project.title,
       image: project.image,
+      imagePosition: project.imagePosition,
       trigger: trigger,
+      neighbors: Site.findNeighbors(projects, project),
       build: function (body) {
         buildDetails(project, body);
       }
@@ -58,7 +82,6 @@
   }
 
   async function showProjects() {
-    let projects;
     try {
       projects = await Site.loadEntries("data/projects.json");
     } catch (error) {

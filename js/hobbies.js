@@ -5,13 +5,16 @@
   "use strict";
 
   const grid = document.getElementById("hobby-grid");
+  let hobbies = []; // filled in by showHobbies
 
   function popupOptions(hobby, trigger) {
     return {
       id: hobby.id,
       title: hobby.title,
       image: hobby.image,
+      imagePosition: hobby.imagePosition,
       trigger: trigger,
+      neighbors: Site.findNeighbors(hobbies, hobby),
       // openPopup adds the image and title itself; this adds what goes below.
       build: function (body) {
         Site.addParagraphs(body, hobby.current);
@@ -25,7 +28,6 @@
   }
 
   async function showHobbies() {
-    let hobbies;
     try {
       hobbies = await Site.loadEntries("data/hobbies.json");
     } catch (error) {

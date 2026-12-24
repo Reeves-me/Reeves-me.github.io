@@ -4,10 +4,28 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
-  <title>Reeves's Website</title>
-  <meta name="description" content="Reeves's personal website: projects, hobbies and resume.">
-  <!-- Empty icon for now, so browsers don't request a missing favicon.ico. -->
-  <link rel="icon" href="data:,">
+  <title>Reeves Cook</title>
+  <meta name="description" content="Reeves Cook's personal website: projects, hobbies and resume.">
+
+  <!-- The picture and text shown when a link to this page is shared. These need
+       full web addresses, so update them if the site ever moves. -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Reeves Cook">
+  <meta property="og:title" content="Reeves Cook">
+  <meta property="og:description" content="Reeves Cook's personal website: projects, hobbies and resume.">
+  <meta property="og:url" content="https://reeves-me.github.io/">
+  <meta property="og:image" content="https://reeves-me.github.io/images/link-preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Reeves Cook, Computer Science student at CU Boulder">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <!-- The icon in the browser tab. The PNG is for browsers that can't use the
+       SVG; the last one is for a phone's home screen. -->
+  <link rel="icon" href="images/icons/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="images/icons/favicon.svg" sizes="any" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="images/icons/apple-touch-icon.png">
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;display=swap">
@@ -25,29 +43,41 @@
   <main id="main" tabindex="-1">
     <!-- The big colored box. js/home.js fades it as the visitor scrolls past. -->
     <div id="color-box" class="color-box">
-      <h1 class="container">Reeves's Website</h1>
+      <div class="intro container">
+        <h1>Reeves Cook</h1>
+        <p class="intro__text">Computer Science student at CU Boulder, interested in consulting, technical sales and business development.</p>
+        <div class="intro__buttons">
+          <a class="intro__button intro__button--main" href="resume.html">View Resume</a>
+          <!-- js/home.js turns this into an email link, so spam bots don't find the address here. -->
+          <a id="contact-button" class="intro__button" href="#links-line">Contact Me</a>
+        </div>
+      </div>
 
       <!-- The project cards come from data/projects.json, through js/home.js. -->
       <div id="project-carousel" class="carousel" role="group" aria-label="Project carousel">
-        <!-- ARROWS COULD GO HERE: two buttons, ‹ before and › after the stage.
-             See the note with the same name in js/home.js. -->
+        <!-- js/home.js shows the two arrow buttons once the cards can move. -->
+        <button id="carousel-previous" class="carousel__arrow carousel__arrow--left" type="button" aria-label="Previous project" hidden><span></span></button>
         <div id="carousel-stage" class="carousel__stage">
           <noscript>
             <p class="message">The project list needs JavaScript. Please turn it on and reload this page.</p>
           </noscript>
         </div>
+        <button id="carousel-next" class="carousel__arrow carousel__arrow--right" type="button" aria-label="Next project" hidden><span></span></button>
+        <!-- Tells screen readers which project an arrow or swipe brought up. -->
+        <p id="carousel-status" class="visually-hidden" role="status"></p>
       </div>
     </div>
 
     <div class="container page-content">
-      <!-- YOUR BIO: edit the text between <p> and </p>. To use a real photo,
-           change the src and alt of the image. Remove the photo's hidden location data first. -->
+      <!-- YOUR BIO: edit the text between <p> and </p>. Your photo is
+           images/profile/headshot.jpg. Remove a photo's hidden location data before adding it. -->
       <section class="bio" aria-labelledby="bio-title">
-        <img class="bio__photo" src="images/profile/placeholder.svg" alt="Placeholder for a photo of Reeves" width="600" height="800">
+        <img class="bio__photo" src="images/profile/headshot.jpg" alt="Reeves Cook" width="600" height="800">
         <div class="bio__text">
           <h2 id="bio-title">About Me</h2>
           <p>Hi, I'm Reeves Cook, a Computer Science student at the University of Colorado Boulder with an emphasis in AI and Quantum Computing. I'm also minoring in Business and Quantum Engineering, and I will graduate in May 2028.</p>
-          <p>What interests me most is where technology meets people. I'm drawn to client-facing work like consulting, technical sales and business development, because it starts with understanding what someone needs and then helping to build the solution. On campus, I'm a consultant with the Artemis Consulting Club, which partners students with companies on real-world projects, and a member of Quantum Scholars, an application-based co-curricular program. During the semester I also work as a Front Office Assistant for the Department of Computer Science, where I'm a first point of contact for students, faculty and visitors.</p>
+          <p>What interests me most is where technology meets people. I'm drawn to client-facing work like consulting, technical sales and business development, because it starts with understanding what someone needs and then helping to build the solution.</p>
+          <p>On campus, I'm a consultant with the Artemis Consulting Club and a member of Quantum Scholars, an application-based co-curricular program. In January 2027, I will also start as a Front Office Assistant for the Department of Computer Science.</p>
           <p>I came into college with a mindset of simply saying "Yes" to new opportunities, as each one teaches me a little more about what I value. Outside of class, that means training with the Boxing Club or enjoying some of my <a href="hobbies.html">hobbies</a>, like reading and skiing. Take a look at my <a href="projects.html">projects</a> to see what I've built, or view my <a href="resume.html">resume</a> for the full picture.</p>
         </div>
       </section>
@@ -55,10 +85,20 @@
       <!-- Filled in by js/home.js. The addresses are in SETTINGS in js/main.js. -->
       <div id="links-line" class="links-line"></div>
 
+      <!-- The jobs come from data/experience.json, through js/home.js. -->
+      <section class="classes" aria-labelledby="experience-title">
+        <h2 id="experience-title">Experience</h2>
+        <div id="experience-list">
+          <noscript>
+            <p class="message">The experience list needs JavaScript. Please turn it on and reload this page.</p>
+          </noscript>
+        </div>
+      </section>
+
       <!-- The classes come from data/classes.json, through js/home.js.
            Edit that file to add or change a class. -->
       <section class="classes" aria-labelledby="classes-title">
-        <h2 id="classes-title">Classes I've Taken Throughout College</h2>
+        <h2 id="classes-title">Coursework Throughout College</h2>
         <div id="classes-list">
           <noscript>
             <p class="message">The class list needs JavaScript. Please turn it on and reload this page.</p>

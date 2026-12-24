@@ -12,6 +12,15 @@
   const HOLD_MS = 4000;  // how long the cards stay still
   const SLIDE_MS = 800;  // how long one slide takes
 
+  // How far (in pixels) a finger must move sideways to count as a swipe.
+  const SWIPE_DISTANCE = 40;
+
+  // How long after a swipe (in milliseconds) a click still belongs to it.
+  const SWIPE_CLICK_MS = 400;
+
+  // Subjects with more classes than this start out shortened.
+  const CLASSES_SHOWN = 3;
+
   // Below this opacity (0 to 1) the color box can no longer be clicked.
   const FADED_OUT_OPACITY = 0.2;
 
@@ -21,15 +30,20 @@
   const colorBox = document.getElementById("color-box");
   const carousel = document.getElementById("project-carousel");
   const stage = document.getElementById("carousel-stage");
+  const previousArrow = document.getElementById("carousel-previous");
+  const nextArrow = document.getElementById("carousel-next");
+  const status = document.getElementById("carousel-status");
 
   let projects = [];
   let centerIndex = 0;       // which project is in the center
-  let nextCard = null;       // built early, so its picture has time to load
+  let waitingCards = {};     // the next card for each side, built early so the
+                             // pictures have time to load
   let timer = null;          // the hold or the slide currently being timed
   let isMoving = false;      // true during a slide
   let canRotate = false;     // false for the plain row, which never moves
 
-  let isHovered = false;     // true while the mouse is over the cards
+  let isHovered = false;     // true while the mouse is over the carousel
+  let isManual = false;      // true once the visitor used an arrow or a swipe
 
   /* ----------------------------------------------------------------------
      Cards
@@ -47,8 +61,12 @@
   }
 
   // Counts in a circle: after the last project comes the first one again.
+  function wrapIndex(index) {
+    return (index + projects.length) % projects.length;
+  }
+
   function getProject(index) {
-    return projects[(index + projects.length) % projects.length];
+    return projects[wrapIndex(index)];
   }
 
   function setPositions(cards, positions) {
@@ -57,8 +75,11 @@
     });
   }
 
-  function prepareNextCard() {
-    nextCard = createProjectCard(getProject(centerIndex + 2));
+  function prepareWaitingCards() {
+    waitingCards = {
+      left: createProjectCard(getProject(centerIndex + 2)),
+      right: createProjectCard(getProject(centerIndex - 2))
+    };
   }
 
   // Shows the cards from scratch, as a carousel or as a plain row.
@@ -82,6 +103,8 @@
 
     carousel.classList.remove("is-sliding");
     carousel.classList.toggle("carousel--row", !canRotate);
+    previousArrow.hidden = !canRotate;
+    nextArrow.hidden = !canRotate;
 
     if (!canRotate) {
       stage.replaceChildren(...projects.map(createProjectCard));
@@ -95,7 +118,7 @@
     setPositions(cards, ["left", "center", "right"]);
     stage.replaceChildren(...cards);
     focusCard(focusedId);
-    prepareNextCard();
+    prepareWaitingCards();
     startHold();
   }
 
@@ -122,7 +145,8 @@
      Movement: hold, slide, hold, slide...
      ---------------------------------------------------------------------- */
 
-  // A visitor using the keyboard must never have the selected card slide away.
+  // A visitor using the keyboard must never have the selected card slide away,
+  // or the cards move while they are about to press an arrow.
   // ":focus-visible" means "selected with the keyboard", so clicking a card
   // and coming back with the Back button doesn't leave the carousel stuck.
   function isHeldByKeyboard() {
@@ -132,7 +156,7 @@
     // card is still there when they come back. This also covers a card selected
     // with the mouse, until the visitor returns.
     if (document.hasFocus() && !selected.matches(":focus-visible")) return false;
-    return stage.contains(selected);
+    return carousel.contains(selected);
   }
 
   function shouldStandStill() {
@@ -144,25 +168,39 @@
   function startHold() {
     if (!canRotate || isMoving) return; // a slide always finishes first
     clearTimeout(timer);
-    if (!shouldStandStill()) timer = setTimeout(slide, HOLD_MS);
+    // Once the visitor moves the cards, they are in control until a reload.
+    if (!isManual && !shouldStandStill()) timer = setTimeout(slideByItself, HOLD_MS);
   }
 
-  /* ARROWS COULD GO HERE: a "next" arrow button could call slide() when it is
-     clicked (if isMoving is false). A "previous" arrow needs a version of
-     slide() that does the same thing in the opposite direction. The place for
-     the buttons themselves is marked in index.html. */
-
-  function slide() {
+  function slideByItself() {
     // Checked once more, in case something changed without us being told.
-    if (shouldStandStill()) return;
+    if (!shouldStandStill()) slide("left");
+  }
 
+  // Used by the arrows and by swiping. Ignored while the cards are moving.
+  function slideByHand(side) {
+    if (!canRotate || isMoving) return;
+    isManual = true;
+    clearTimeout(timer);
+    slide(side);
+  }
+
+  // Brings the card on one side ("left" or "right") to the center. All cards
+  // travel the other way, so "left" makes them move from left to right.
+  function slide(side) {
+    const fromLeft = side === "left";
+    const newCard = waitingCards[side];
     isMoving = true;
 
     // The new card is always a separate element. With exactly three projects,
-    // the project leaving on the right is also the one entering on the left, so
+    // the project leaving on one side is also the one entering on the other, so
     // for a moment it has to be in both places.
-    nextCard.dataset.position = "entering";
-    stage.prepend(nextCard);
+    newCard.dataset.position = fromLeft ? "far-left" : "far-right";
+    if (fromLeft) {
+      stage.prepend(newCard);
+    } else {
+      stage.append(newCard);
+    }
     const cards = Array.from(stage.children);
 
     // "inert" makes the cards impossible to click, tap or tab to, and hides them
@@ -173,26 +211,82 @@
 
     // Reading a size makes the browser draw the new card in its starting place.
     // Without this it would appear at its destination instead of sliding there.
-    void nextCard.offsetWidth;
+    void newCard.offsetWidth;
 
     carousel.classList.add("is-sliding");
-    setPositions(cards, ["left", "center", "right", "leaving"]);
+    setPositions(cards, fromLeft
+      ? ["left", "center", "right", "far-right"]
+      : ["far-left", "left", "center", "right"]);
 
     // The small extra makes sure the last frame of the animation is finished.
-    timer = setTimeout(finishSlide, SLIDE_MS + 30);
+    timer = setTimeout(function () {
+      finishSlide(fromLeft);
+    }, SLIDE_MS + 30);
   }
 
-  function finishSlide() {
+  function finishSlide(fromLeft) {
     carousel.classList.remove("is-sliding");
-    stage.lastElementChild.remove(); // the card that left on the right
+    // The card that slid out of view.
+    (fromLeft ? stage.lastElementChild : stage.firstElementChild).remove();
     Array.from(stage.children).forEach(function (card) {
       card.inert = false;
     });
 
-    centerIndex = (centerIndex + 1) % projects.length;
+    centerIndex = wrapIndex(centerIndex + (fromLeft ? 1 : -1));
     isMoving = false;
-    prepareNextCard();
+    // Only after an arrow or swipe: announcing every automatic slide would keep
+    // interrupting screen reader users.
+    if (isManual) status.textContent = "Now showing: " + getProject(centerIndex).title;
+    prepareWaitingCards();
     startHold();
+  }
+
+  /* ----------------------------------------------------------------------
+     Arrows and swiping. Both bring in the card from the side the visitor means:
+     the left arrow, or a swipe to the right, brings in the left card.
+     ---------------------------------------------------------------------- */
+
+  function setUpArrows() {
+    previousArrow.addEventListener("click", function () {
+      slideByHand("left");
+    });
+    nextArrow.addEventListener("click", function () {
+      slideByHand("right");
+    });
+  }
+
+  function setUpSwiping() {
+    let start = null;            // where the finger went down
+    let lastSwipeAt = -Infinity; // when the last swipe ended
+
+    stage.addEventListener("pointerdown", function (event) {
+      // A new touch is a real tap, not a leftover click from the last swipe.
+      lastSwipeAt = -Infinity;
+      // "isPrimary" is false for a second finger, which means zooming.
+      const isOneFinger = event.pointerType === "touch" && event.isPrimary;
+      start = isOneFinger ? { x: event.clientX, y: event.clientY } : null;
+    });
+    // The browser took over, for example to scroll the page up or down.
+    stage.addEventListener("pointercancel", function () {
+      start = null;
+    });
+    stage.addEventListener("pointerup", function (event) {
+      if (!start || !canRotate) return;
+      const movedX = event.clientX - start.x;
+      const movedY = event.clientY - start.y;
+      start = null;
+      if (Math.abs(movedX) < SWIPE_DISTANCE || Math.abs(movedX) <= Math.abs(movedY)) return;
+      lastSwipeAt = performance.now();
+      slideByHand(movedX > 0 ? "left" : "right");
+    });
+
+    // Most browsers don't click after a swipe, but make sure: it must never open
+    // a project. "true" makes this run before the card gets the click.
+    stage.addEventListener("click", function (event) {
+      if (performance.now() - lastSwipeAt > SWIPE_CLICK_MS) return;
+      event.preventDefault();
+      event.stopPropagation();
+    }, true);
   }
 
   /* ----------------------------------------------------------------------
@@ -201,19 +295,20 @@
 
   function setUpPausing() {
     // Only a mouse can hover. After a tap, touch screens would count as
-    // hovering until the visitor taps somewhere else.
-    stage.addEventListener("pointerenter", function (event) {
+    // hovering until the visitor taps somewhere else. The arrows count too, so
+    // the cards don't move just before one is clicked.
+    carousel.addEventListener("pointerenter", function (event) {
       isHovered = event.pointerType === "mouse";
       startHold();
     });
     // Normally "pointerenter" is enough, but it doesn't happen if the mouse is
     // already here when the Back button brings the page back.
-    stage.addEventListener("pointermove", function (event) {
+    carousel.addEventListener("pointermove", function (event) {
       if (isHovered || event.pointerType !== "mouse") return;
       isHovered = true;
       startHold();
     });
-    stage.addEventListener("pointerleave", function () {
+    carousel.addEventListener("pointerleave", function () {
       isHovered = false;
       startHold();
     });
@@ -266,6 +361,13 @@
     document.getElementById("links-line").replaceChildren(label, list);
   }
 
+  function setUpContactButton() {
+    const email = Site.socialLinks.find(function (link) {
+      return link.icon === "email";
+    });
+    document.getElementById("contact-button").href = email.href;
+  }
+
   async function showCarousel() {
     try {
       projects = await Site.loadEntries("data/projects.json");
@@ -282,6 +384,8 @@
     // css/home.css does the animation; this keeps its timing in one place.
     carousel.style.setProperty("--slide-time", SLIDE_MS + "ms");
     setUpPausing();
+    setUpArrows();
+    setUpSwiping();
     showCards();
   }
 
@@ -300,10 +404,10 @@
     });
   }
 
-  // One class. Only the title is required.
-  function createClassItem(course) {
+  // One class (or one job, see showExperience). Only the title is required.
+  function createClassItem(course, headingTag) {
     const item = Site.createElement("li", "class-item");
-    const heading = Site.createElement("h4");
+    const heading = Site.createElement(headingTag, "class-item__heading");
     // The code is part of the heading, so screen readers announce them together.
     if (Site.isFilledText(course.code)) {
       heading.append(Site.createElement("span", "class-item__code", course.code), " ");
@@ -342,9 +446,64 @@
       return group;
     }
     const list = Site.createElement("ul", "classes__list");
-    list.append(...courses.map(createClassItem));
+    const items = courses.map(function (course) {
+      return createClassItem(course, "h4");
+    });
+    list.append(...items);
     group.append(list);
+    if (courses.length > CLASSES_SHOWN) {
+      group.append(createShowAllButton(subject.subject, courses, items));
+    }
     return group;
+  }
+
+  // Hides all but a few classes and returns the button that shows the rest.
+  // Classes marked "featured" in the file stay visible, or else the first few.
+  function createShowAllButton(subjectName, courses, items) {
+    const hasFeatured = courses.some(function (course) {
+      return course.featured === true;
+    });
+    const extraItems = items.filter(function (item, index) {
+      return hasFeatured ? courses[index].featured !== true : index >= CLASSES_SHOWN;
+    });
+
+    const button = Site.createElement("button", "classes__toggle");
+    button.type = "button";
+    function setExpanded(isExpanded) {
+      extraItems.forEach(function (item) {
+        item.hidden = !isExpanded;
+      });
+      button.setAttribute("aria-expanded", String(isExpanded));
+      button.textContent = isExpanded
+        ? "Show fewer " + subjectName + " classes"
+        : "Show all " + items.length + " " + subjectName + " classes";
+    }
+    button.addEventListener("click", function () {
+      setExpanded(button.getAttribute("aria-expanded") !== "true");
+      // Shortening the list can move the button off the screen.
+      button.scrollIntoView({ block: "nearest" });
+    });
+    setExpanded(false);
+    return button;
+  }
+
+  // The jobs use the same boxes as the classes.
+  async function showExperience() {
+    const container = document.getElementById("experience-list");
+    try {
+      const jobs = await Site.loadJSON("data/experience.json");
+      const list = Site.createElement("ul", "classes__list");
+      list.append(...jobs.map(function (job) {
+        return createClassItem(
+          { code: job.organization, title: job.title, note: job.dates, description: job.description },
+          "h3"
+        );
+      }));
+      container.replaceChildren(list);
+    } catch (error) {
+      console.error("Could not show data/experience.json.", error);
+      Site.showMessage(container, "The experience list couldn't be loaded. Please try reloading the page.");
+    }
   }
 
   async function showClasses() {
@@ -372,7 +531,9 @@
   }
 
   showLinksLine();
+  setUpContactButton();
   setUpColorBoxFade();
   showCarousel();
+  showExperience();
   showClasses(); // loads on its own, so a problem in one doesn't stop the other
 })();

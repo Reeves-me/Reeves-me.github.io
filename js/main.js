@@ -9,7 +9,7 @@ window.Site = (function () {
      SETTINGS: edit names and links here. They update on every page.
      ====================================================================== */
   const SETTINGS = {
-    siteTitle: "Reeves's Website",
+    siteTitle: "Reeves Cook",
 
     pages: [
       { label: "Home", href: "index.html" },
@@ -302,6 +302,12 @@ window.Site = (function () {
     });
   }
 
+  // Cards crop photos to a wide shape. "0%" keeps the top of a tall photo,
+  // "50%" (the default) the middle and "100%" the bottom.
+  function setImagePosition(image, position) {
+    if (isFilledText(position)) image.style.objectPosition = "50% " + position;
+  }
+
   /* Builds one card (tilt included). `item` needs id and title;
      image and summary are optional. `action` says what the card does, and is either
        a function: action(item, button) runs when the card is clicked or opened
@@ -329,6 +335,12 @@ window.Site = (function () {
     title.append(button);
     text.append(title);
     if (item.summary) text.append(createElement("p", "card__summary", item.summary));
+    // Shows that the card opens, mostly for touch screens, where nothing tilts.
+    // Only a visual hint: screen readers already hear that the title is a button
+    // or link, so it is hidden from them.
+    const cue = createElement("p", "card__cue", "View details \u2192");
+    cue.setAttribute("aria-hidden", "true");
+    text.append(cue);
 
     // Without a picture the card is just its text. An <img> with no real address
     // would request a file called "undefined" and show as broken.
@@ -336,6 +348,7 @@ window.Site = (function () {
       const image = createElement("img", "card__image");
       image.src = item.image;
       image.alt = ""; // decorative: the title right below says the same thing
+      setImagePosition(image, item.imagePosition);
       inner.append(image);
     }
     inner.append(text);
@@ -360,12 +373,13 @@ window.Site = (function () {
      History: opening from a card adds ONE history entry (#<id>), so the Back
      button closes the popup. Closing it any other way steps back over that
      same entry, so repeated opening and closing doesn't pile up entries.
+     Previous/Next only rename that entry, so one Back press is still enough.
      ---------------------------------------------------------------------- */
 
-  // How soon after opening a second tap still counts as part of a double tap.
+  // How soon after opening (or Previous/Next) a second tap still counts as part of a double tap.
   const DOUBLE_TAP_MS = 500;
 
-  let currentPopup = null;     // { id, trigger, backdrop, dialog } while open
+  let currentPopup = null;     // details of the popup while one is open
   let findPopupById = null;    // set by connectPopupsToHash
   let waitingForBack = false;  // history.back() takes a moment to finish
   let popupToOpenNext = null;  // a popup requested during that moment
@@ -373,9 +387,12 @@ window.Site = (function () {
   /* Opens the popup. Options:
        id        used for the #<id> link
        title     heading, also read out as the popup's name
-       image     picture at the top (optional), imageAlt describes it
+       image     picture at the top (optional), imageAlt describes it and
+                 imagePosition says which part shows (see setImagePosition)
        build     function(body) that adds content below the title, or
        bodyNodes a list of elements to add instead
+       neighbors { previous, next } for the buttons at the bottom (optional, see
+                 findNeighbors); needs connectPopupsToHash to have been called
        trigger   element to give focus back to (default: the matching card) */
   function openPopup(options) {
     if (waitingForBack) {
@@ -426,29 +443,7 @@ window.Site = (function () {
     closeButton.setAttribute("aria-label", "Close");
     closeButton.addEventListener("click", closePopup);
 
-    // Focusable so the arrow keys and Page Down scroll the content. The class
-    // hides the focus ring until the visitor uses Tab or a scrolling key.
-    const scrollArea = createElement("div", "popup__scroll is-auto-focused");
-    scrollArea.tabIndex = 0;
-    scrollArea.setAttribute("role", "region");
-    scrollArea.setAttribute("aria-label", "Details");
-
-    let image = null;
-    if (isFilledText(options.image)) {
-      image = createElement("img", "popup__image");
-      image.src = options.image;
-      image.alt = options.imageAlt || options.title;
-      scrollArea.append(image);
-    }
-
-    const body = createElement("div", "popup__body");
-    const title = createElement("h2", "popup__title", options.title);
-    title.id = "popup-title";
-    body.append(title);
-    if (options.build) options.build(body);
-    if (options.bodyNodes) body.append(...options.bodyNodes);
-    scrollArea.append(body);
-
+    const scrollArea = createPopupContent(options);
     dialog.append(closeButton, scrollArea);
     backdrop.append(dialog);
 
@@ -462,22 +457,107 @@ window.Site = (function () {
       trigger: options.trigger,
       backdrop: backdrop,
       dialog: dialog,
-      awaitingFirstTab: true
+      awaitingFirstTab: true,
+      changedAt: performance.now(), // when the visible entry last changed
+      hasMoved: false               // true once Previous or Next was used
     };
 
-    if (image) fadeOnScroll(image, { scroller: scrollArea });
     scrollArea.focus({ preventScroll: true });
   }
 
+  // Everything that belongs to one entry: the scrolling area with the picture,
+  // title, text and Previous/Next buttons.
+  function createPopupContent(options) {
+    // Focusable so the arrow keys and Page Down scroll the content. The class
+    // hides the focus ring until the visitor uses Tab or a scrolling key.
+    const scrollArea = createElement("div", "popup__scroll is-auto-focused");
+    scrollArea.tabIndex = 0;
+    scrollArea.setAttribute("role", "region");
+    scrollArea.setAttribute("aria-label", "Details");
+
+    if (isFilledText(options.image)) {
+      const image = createElement("img", "popup__image");
+      image.src = options.image;
+      image.alt = options.imageAlt || options.title;
+      setImagePosition(image, options.imagePosition);
+      scrollArea.append(image);
+      fadeOnScroll(image, { scroller: scrollArea });
+    }
+
+    const body = createElement("div", "popup__body");
+    const title = createElement("h2", "popup__title", options.title);
+    title.id = "popup-title";
+    body.append(title);
+    if (options.build) options.build(body);
+    if (options.bodyNodes) body.append(...options.bodyNodes);
+    if (options.neighbors) body.append(createPopupNav(options.neighbors));
+    scrollArea.append(body);
+    return scrollArea;
+  }
+
+  // The entries before and after `item`, going around at the ends. Gives null if
+  // there is nothing else to go to.
+  function findNeighbors(entries, item) {
+    if (entries.length < 2) return null;
+    const index = entries.indexOf(item);
+    return {
+      previous: entries[(index - 1 + entries.length) % entries.length],
+      next: entries[(index + 1) % entries.length]
+    };
+  }
+
+  // The Previous and Next buttons at the bottom of the popup.
+  function createPopupNav(neighbors) {
+    function createButton(entry, isNext) {
+      const button = createElement("button", "popup__nav-button");
+      button.type = "button";
+      button.setAttribute("aria-label", (isNext ? "Next: " : "Previous: ") + entry.title);
+      const arrow = createElement("span", "", isNext ? "\u203A" : "\u2039"); // › or ‹
+      const title = createElement("span", "popup__nav-title", entry.title);
+      button.append(...(isNext ? [title, arrow] : [arrow, title]));
+      button.addEventListener("click", function () {
+        movePopupTo(entry.id);
+      });
+      return button;
+    }
+
+    const nav = createElement("div", "popup__nav");
+    nav.append(createButton(neighbors.previous, false), createButton(neighbors.next, true));
+    return nav;
+  }
+
+  // Shows another entry in the popup that is already open. Only the content is
+  // replaced: the dimmed background stays, so nothing flashes or animates again.
+  function movePopupTo(id) {
+    const options = currentPopup && findPopupById ? findPopupById(id) : null;
+    if (!options) return;
+
+    // A new scrolling area also starts at the top by itself.
+    const scrollArea = createPopupContent(options);
+    currentPopup.dialog.querySelector(".popup__scroll").replaceWith(scrollArea);
+
+    currentPopup.id = id;
+    currentPopup.trigger = null; // closing now returns to this entry's own card
+    currentPopup.awaitingFirstTab = false;
+    currentPopup.changedAt = performance.now();
+    currentPopup.hasMoved = true;
+    history.replaceState(history.state, "", "#" + encodeURIComponent(id));
+
+    // The pressed button is gone. Focusing the new title makes screen readers
+    // say what is shown now, and Tab continues from there.
+    const title = scrollArea.querySelector(".popup__title");
+    title.tabIndex = -1;
+    title.focus({ preventScroll: true });
+  }
+
   function closeOnOutsideClick(backdrop) {
-    const openedAt = performance.now();
     let isDoubleTap = false;
     let pressedOutside = false;
     let releasedOutside = false;
 
     backdrop.addEventListener("pointerdown", function (event) {
       isDoubleTap = event.pointerType !== "mouse" &&
-        performance.now() - openedAt < DOUBLE_TAP_MS;
+        performance.now() - currentPopup.changedAt < DOUBLE_TAP_MS;
       pressedOutside = event.target === backdrop;
       releasedOutside = false;
     });
@@ -494,7 +574,9 @@ window.Site = (function () {
     // could close the popup or follow a link. "true" makes this run before the
     // buttons inside get the click. Mice report the click count in event.detail;
     // not every touch screen does, so taps are timed instead.
+    // Pressing Previous/Next several times quickly is fine once one has been used.
     backdrop.addEventListener("click", function (event) {
+      if (currentPopup.hasMoved && event.target.closest(".popup__nav")) return;
       if (event.detail > 1 || (event.detail === 1 && isDoubleTap)) {
         event.preventDefault();
         event.stopPropagation();
@@ -696,6 +778,7 @@ window.Site = (function () {
     closePopup: closePopup,
     addParagraphs: addParagraphs,
     addGallery: addGallery,
+    findNeighbors: findNeighbors,
     connectPopupsToHash: connectPopupsToHash
   };
 })();

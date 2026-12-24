@@ -2,9 +2,23 @@
   {
     "id": "word-par",
     "title": "Word Par",
-    "image": "images/projects/word-par/cover.svg",
+    "image": "images/projects/word-par/cover.jpg",
     "summary": "A team-built web game that blends golf and word puzzles: guess a hidden word in as few tries as possible while AI scores how close each guess is.",
-    "description": "A five-person team project for CSCI 3308 Software Development Methods and Tools at CU Boulder. Players pick one of six categories (music, sports, food, animals, nature or technology) and try to guess a hidden word chosen with the OpenAI API. Each round starts with points based on the word's length, and every guess costs points depending on how close in meaning it is to the answer, measured with OpenAI's text-embedding-3-large model. Players see the word's length, a history of their guesses with a closeness percentage, and a leaderboard of the top 10 players.\n\nI owned the UI/UX and website design: I built the game's user-facing pages in HTML, CSS, JavaScript and Handlebars templates and shaped how players see their scores and word-length hints. The app runs on Node.js and Express with a PostgreSQL database, was tested with Mocha and Chai, and was deployed on Render. We worked in Agile sprints on a GitHub Projects Kanban board with weekly TA check-ins, and solved merge conflicts and API integration challenges together along the way.",
+    "description": "A web game that blends golf and word puzzles. Players pick one of six categories (music, sports, food, animals, nature or technology) and try to guess a hidden word in as few tries as possible. Each round starts with points based on the word's length, and every guess costs points depending on how close in meaning it is to the answer. Players can also see a history of their guesses and a leaderboard of the top 10 players.",
+    "sections": [
+      {
+        "heading": "My role",
+        "text": "I owned the UI/UX and website design on a five-person team for CSCI 3308 Software Development Methods and Tools. I built the game's user-facing pages in HTML, CSS, JavaScript and Handlebars templates, and shaped how players see their scores and word-length hints."
+      },
+      {
+        "heading": "How it works",
+        "text": "The hidden words come from the OpenAI API, and OpenAI's text-embedding-3-large model measures how close each guess is. The app runs on Node.js and Express with a PostgreSQL database, was tested with Mocha and Chai, and was deployed on Render."
+      },
+      {
+        "heading": "Working as a team",
+        "text": "We worked in Agile sprints on a GitHub Projects Kanban board with weekly TA check-ins, and solved merge conflicts and API integration challenges together along the way."
+      }
+    ],
     "tags": [
       "JavaScript",
       "HTML & CSS",
@@ -17,12 +31,13 @@
       "Agile"
     ],
     "images": [],
-    "github": "https://github.com/emmamc-png/group-project-WordPar"
+    "github": "https://github.com/emmamc-png/group-project-WordPar",
+    "demo": "https://group-project-wordpar-1.onrender.com/"
   },
   {
     "id": "binary-bomb-lab",
     "title": "Binary Bomb Lab",
-    "image": "images/projects/binary-bomb-lab/cover.svg",
+    "image": "images/projects/binary-bomb-lab/cover.jpg",
     "summary": "Reverse-engineered a compiled program with no source code, using a debugger to defuse all six phases of a \"binary bomb.\"",
     "description": "An individual lab for CSCI 2400 Computer Systems at CU Boulder, based on the classic CS:APP Bomb Lab. I was given only a compiled x86-64 Linux executable: a \"bomb\" with six phases, each of which explodes unless it receives exactly the right input. With no source code to read, I used GDB to set breakpoints, step through the disassembled machine code, and inspect registers and memory to work out what each phase was checking for, then defused all six. The lab built a practical understanding of how C code is translated into assembly, how data is laid out in memory, and how to debug methodically when the only thing you can see is the machine's own instructions. (Code and solutions are not shared, in line with the course's academic integrity policy.)",
     "tags": [
@@ -32,17 +47,28 @@
       "Linux",
       "Reverse Engineering"
     ],
-    "images": [],
+    "images": [
+      "images/projects/binary-bomb-lab/assembly.jpg"
+    ],
     "github": ""
   },
   {
     "id": "csci-2270-final-project",
-    "title": "CSCI 2270 Final Project",
-    "image": "images/projects/csci-2270-final-project/cover.svg",
-    "summary": "Placeholder: final project for CSCI 2270 Data Structures. Details coming soon.",
-    "description": "Placeholder description until the project details are added.",
-    "tags": [],
-    "images": [],
+    "title": "Dungeon Crawler Item Manager",
+    "image": "images/projects/csci-2270-final-project/cover.jpg",
+    "summary": "A C++ command-line program that tracks every enemy's weapons in a dungeon crawler and finds the easiest route through a dungeon, built on a hash table, a priority queue and a graph.",
+    "description": "My individual final project for CSCI 2270 Data Structures at CU Boulder. The program manages the items carried by the enemies in a dungeon crawler game, and the challenge was to choose and build the right data structure for each job from scratch in C++.\n\nEach character is stored in a hash table that handles collisions with chaining, so looking up an enemy by name stays fast even as the roster grows, and the program can report how many collisions happened. Every character keeps their items in a priority queue built as a max-heap ordered by damage, which means their most powerful weapon is always on top and can be peeked at or removed instantly. The program loads its data in bulk from a file, and items can also be added from the menu.\n\nThe last piece reads a dungeon map as a graph, where rooms are vertices and the enemies guarding each passage are edges. Because the cost of a passage is the damage of that enemy's strongest weapon, the program combines the graph with the hash table and priority queues to work out the least dangerous route from the start to the end. I presented and explained the code in a one-on-one interview with the course staff. (The code is not shared, in line with the course's academic integrity policy.)",
+    "tags": [
+      "C++",
+      "Data Structures",
+      "Hash Tables",
+      "Priority Queues & Heaps",
+      "Graphs",
+      "Shortest Path"
+    ],
+    "images": [
+      "images/projects/csci-2270-final-project/terminal-session.jpg"
+    ],
     "github": ""
   }
 ]

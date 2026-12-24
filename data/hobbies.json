@@ -2,42 +2,47 @@
   {
     "id": "guitar",
     "title": "Guitar",
-    "image": "images/hobbies/guitar/cover.svg",
+    "image": "images/hobbies/guitar/cover.jpg",
+    "imagePosition": "45%",
     "current": "I have been playing guitar for about two years now, and I have really enjoyed the process of learning an instrument. I currently own two guitars, and they are both wonderful to play.\n\nI prefer the acoustic guitar, as I like to play fingerstyle. What I enjoy most is that there is always something new to work on, and right now that is learning my next song.",
     "images": []
   },
   {
     "id": "reading",
     "title": "Reading",
-    "image": "images/hobbies/reading/cover.svg",
+    "image": "images/hobbies/reading/cover.jpg",
     "current": "In the last year I have picked up reading fiction. I'm currently reading the Red Rising series by Pierce Brown. I have moved on to the second book, Golden Son, and I'm about halfway through it.\n\nReading has become a nice change of pace from my classes, as it lets me step into a completely different world for a while.",
     "images": []
   },
   {
     "id": "volleyball",
     "title": "Volleyball",
-    "image": "images/hobbies/volleyball/cover.svg",
+    "image": "images/hobbies/volleyball/cover.jpg",
+    "imagePosition": "35%",
     "current": "I started playing volleyball for fun back in high school. When I came to college it was still a fun pastime, but it eventually became more competitive as I started playing intramurals.\n\nIntramurals are now my main focus, and my co-ed team won our league in Spring 2026. I still love to go find pickup games from time to time, because that is how I fell in love with the sport in the first place.",
     "images": []
   },
   {
     "id": "climbing",
     "title": "Climbing",
-    "image": "images/hobbies/climbing/cover.svg",
+    "image": "images/hobbies/climbing/cover.jpg",
+    "imagePosition": "67%",
     "current": "I have been climbing for a long time and really enjoy indoor climbing, where I usually climb around V5 to V7. I like that every route is its own puzzle, and that you have to think your way up as much as climb it.\n\nFor this new year, I have promised myself to start climbing outdoors on top of the indoor climbing I already do.",
     "images": []
   },
   {
     "id": "skiing",
     "title": "Skiing",
-    "image": "images/hobbies/skiing/cover.svg",
+    "image": "images/hobbies/skiing/cover.jpg",
+    "imagePosition": "92%",
     "current": "I picked up skiing with some of my friends after coming to the University of Colorado Boulder. I find it fun because you can just relax going down the slopes, and the views are great when you are up on the mountain.\n\nMy personal favorite is the Three Bears lift at Copper Mountain.",
     "images": []
   },
   {
     "id": "hiking",
     "title": "Hiking",
-    "image": "images/hobbies/hiking/cover.svg",
+    "image": "images/hobbies/hiking/cover.jpg",
+    "imagePosition": "38%",
     "current": "I enjoy hiking by myself, as I find peace in the wind and the rustling of the trees. There is something calming about being on a walk through nature.\n\nHiking with my friends is a different kind of fun. We will pack charcuterie boards, take them with us up to an alpine lake, and spend the day fishing and having lunch up there.",
     "images": []
   }

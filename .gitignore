@@ -18,6 +18,9 @@ CONTENT.md
 TASKS.md
 .claude/
 
+# Original photos: these can contain hidden location data. Clean copies go in images/.
+my-photos/
+
 # --- Local / temporary files ---
 *.log
 *.tmp
